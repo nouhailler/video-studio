@@ -75,6 +75,7 @@ l'ancienne version peut être supprimé.
 | `video-studio validate --scenario <id>` | Contrôle statique (cibles présentes dans le code, voix, horloge…) |
 | `video-studio audio --scenario <id> [--force]` | Narration (cache par empreinte) |
 | `video-studio record --scenario <id>` | Joue et filme le scénario |
+| `video-studio timeline --scenario <id>` | Construit la chronologie et les sous-titres/chapitres |
 | `video-studio render --scenario <id>` | Chronologie + rendu + vérification de l'export |
 | `video-studio generate --scenario <id>` | Toutes les étapes, dans l'ordre |
 | `video-studio preview --scenario <id>` | Remotion Studio sur la dernière capture |
@@ -215,6 +216,43 @@ C'est le cas d'Astror (`src/demo/`). Le moteur de l'app doit parler le **protoco
    qui restaure l'application (vérifiable avec `verifyRestore`).
 
 Le moteur de `src/runtime/engine.ts` est une implémentation de référence.
+
+## Créer son premier tutoriel YouTube de 10 minutes
+
+L'exemple de référence guide un agent de codage pour analyser une application, construire un parcours pédagogique démontrable, préparer la narration française et produire la vidéo, les sous-titres, les chapitres et le pack éditorial YouTube. Il distingue les fonctions vérifiées des simulations et des limites du projet.
+
+Ouvrez et copiez le [prompt complet](examples/prompts/prompt-tutoriel-youtube-10-minutes.md), renseignez les informations connues sur le dépôt cible, puis transmettez-le à Codex, Claude Code ou un agent capable d'inspecter ce dépôt. Les renseignements déjà présents dans le dépôt peuvent rester vides.
+
+Video Studio s'installe une fois sur la machine avec Node.js ≥ 20.6, Python 3 avec `venv` et FFmpeg :
+
+```bash
+npm install -g github:nouhailler/video-studio#v0.3.0
+video-studio setup
+```
+
+Dans le projet cible, `video-studio init` initialise `video/` sans modifier son `package.json`. Adaptez ensuite la configuration et le scénario à l'application, vérifiez les cibles et lancez :
+
+```bash
+video-studio validate --scenario tutoriel-fr
+video-studio generate --scenario tutoriel-fr
+video-studio preview --scenario tutoriel-fr
+```
+
+`generate` enchaîne validation, préparation, voix, capture, chronologie et export. Les commandes et options disponibles sont décrites dans la section [Commandes](#commandes). Le pilote `runtime` nécessite une interface accessible dans Chromium ; le pilote `engine` n'est approprié que si l'application implémente déjà son protocole. Une application desktop native n'est pas directement pilotée.
+
+Les artefacts générés sont dans `video/output/` : `tutoriel-fr.mp4`, `.srt`, `.vtt`, `.chapters.txt` et `.report.json`. Les fichiers audio WAV par phrase se trouvent dans le cache local `video/cache/tts/` et sont référencés par `video/audio/tutoriel-fr/voice.json`. Les contrôles automatiques d'export sont consignés dans le rapport ; l'inspection visuelle, la qualité pédagogique et les liens externes doivent être vérifiés séparément.
+
+Le prompt demande aussi à l'agent de rédiger `youtube-title.txt`, `youtube-description.txt`, `youtube-tags.txt`, `youtube-comment.txt` et `youtube-social-post.txt` dans `video/output/`. Ces éléments éditoriaux ne sont pas générés par Video Studio ; la description doit reprendre les chapitres calculés après la vidéo finale. Exemple de forme (horaires fictifs) :
+
+```text
+00:00 Introduction
+00:45 Présentation de l'application
+01:35 Découverte de l'interface
+03:10 Fonctionnalités principales
+05:20 Fonctionnalités avancées
+07:35 Exemple pratique
+09:15 Conclusion
+```
 
 ## Garanties
 
